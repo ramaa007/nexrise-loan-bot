@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Assessment | NexRise Mortgage Solution</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Inter:wght@300;400;500;600&family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* NEXRISE PALETTE - BLUE, WHITE, SLATE */
+        :root { 
+            --bg-page: #f1f5f9;    
+            --surface: #ffffff;    
+            --header-bg: #ffffff;  
+            --text-main: #0f172a;  
+            --primary: #2563eb;    
+            --primary-dark: #1e40af;
+            --accent-soft: #eff6ff;
+        }
+        
+        body { 
+            background-color: var(--bg-page); 
+            font-family: 'Inter', sans-serif; 
+            display: flex; align-items: center; justify-content: center; 
+            height: 100vh; margin: 0; 
+            background-image: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+        }
+        
+        .chat-widget { 
+            width: 95%; max-width: 700px; 
+            height: 90vh; max-height: 850px; 
+            background: var(--surface); 
+            border: 1px solid #cbd5e1; 
+            border-radius: 24px; 
+            display: flex; flex-direction: column; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1); 
+            overflow: hidden; position: relative; 
+        }
+        
+        .chat-header { 
+            padding: 1rem 2rem; 
+            background: var(--header-bg); 
+            border-bottom: 1px solid #e2e8f0; 
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1.5rem; 
+        }
+        
+        .logo-container {
+            width: auto; height: 60px; 
+            max-width: 240px;
+            display: flex; align-items: center;
+        }
+        .logo-container img { height: 100%; width: auto; object-fit: contain; }
+
+        .status-badge { 
+            background: #f0fdf4; border: 1px solid #bbf7d0; 
+            padding: 4px 10px; border-radius: 20px;
+            display: flex; align-items: center; gap: 6px;
+            font-size: 0.75rem; color: #15803d; font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .status-dot { width: 6px; height: 6px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 4px #22c55e; }
+        
+        .chat-body { 
+            flex: 1; padding: 2rem; overflow-y: auto; 
+            display: flex; flex-direction: column; gap: 1.2rem; 
+            scroll-behavior: smooth; 
+            background: #ffffff;
+        }
+        
+        .message { 
+            max-width: 85%; padding: 1rem 1.5rem; font-size: 0.95rem; line-height: 1.6; 
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        
+        .bot-msg { 
+            background: var(--accent-soft); 
+            color: var(--text-main); 
+            border-radius: 4px 18px 18px 18px; 
+            border-left: 3px solid var(--primary); 
+            align-self: flex-start; 
+        }
+        
+        .user-msg { 
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark)); 
+            color: #ffffff; 
+            font-weight: 500;
+            border-radius: 18px 18px 4px 18px; 
+            align-self: flex-end; text-align: right; 
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .rtl-layout .bot-msg { border-left: none; border-right: 3px solid var(--primary); border-radius: 18px 4px 18px 18px; align-self: flex-end; text-align: right; }
+        .rtl-layout .user-msg { align-self: flex-start; text-align: right; border-radius: 18px 18px 18px 4px; }
+        .rtl-layout .chat-header { flex-direction: row-reverse; }
+        .rtl-layout .chat-input-area { flex-direction: row-reverse; }
+
+        .options-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; animation: popIn 0.4s ease; justify-content: flex-end; }
+        .rtl-layout .options-grid { justify-content: flex-start; }
+        
+        .option-chip { 
+            background: #fff; border: 1px solid #cbd5e1; color: var(--text-main); 
+            padding: 10px 20px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; 
+            font-weight: 600; font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .option-chip:hover { 
+            border-color: var(--primary); background: var(--primary); color: #fff; 
+            transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+        }
+        
+        .typing { display: none; align-self: flex-start; background: var(--accent-soft); padding: 0.8rem 1.2rem; border-radius: 12px; gap: 5px; }
+        .dot { width: 6px; height: 6px; background: #94a3b8; border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
+        .dot:nth-child(1) { animation-delay: -0.32s; } .dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        .chat-input-area { padding: 1.2rem; border-top: 1px solid #e2e8f0; background: #ffffff; display: flex; gap: 12px; }
+        .chat-input { 
+            flex: 1; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; 
+            padding: 1rem; border-radius: 10px; outline: none; transition: 0.3s; font-size: 0.95rem;
+        }
+        .chat-input:focus { border-color: var(--primary); background: #fff; }
+        .send-btn { 
+            background: var(--primary); 
+            width: 50px; border-radius: 10px; border: none; cursor: pointer; 
+            display: flex; align-items: center; justify-content: center; color: #fff; transition: 0.2s; 
+        }
+        .send-btn:hover { background: var(--primary-dark); }
+        .whatsapp-btn { 
+            display: inline-block; margin-top: 15px; padding: 14px 28px; 
+            background: #25D366; color: white; border-radius: 8px; 
+            text-decoration: none; font-weight: 700; font-size: 1rem; 
+            box-shadow: 0 5px 15px rgba(37, 211, 102, 0.2); text-align: center; 
+        }
+
+        @keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .chat-body::-webkit-scrollbar { width: 4px; } .chat-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="chat-widget" id="mainWidget">
+        <div class="chat-header">
+            <div class="logo-container">
+                <img src="https://assets.zyrosite.com/YrDJMy25kPhj3eb1/untitled-design-22-Aq2GqOMGwMU1PVDZ.gif" alt="NexRise Mortgage Solution">
+            </div>
+            <div class="status-badge">
+                <div class="status-dot"></div> Pragnesh is Online
+            </div>
+        </div>
+
+        <div class="chat-body" id="chatBox">
+            <div class="typing" id="typingIndicator">
+                <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            </div>
+        </div>
+
+        <div class="chat-input-area" id="inputArea">
+            <input type="text" id="userInput" class="chat-input" placeholder="Type message..." onkeypress="handleEnter(event)">
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()"><i data-lucide="send" size="18"></i></button>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        const whatsappNumber = "61404786459"; // Pragnesh Patel
+
+        // MULTI-LANGUAGE DATABASE
+        const content = {
+            en: {
+                font: "'Inter', sans-serif",
+                intro: "Great! Let's get started with your loan inquiry in English.",
+                askName: "What is your **Full Name**?",
+                askMobile: "What is your **Mobile Number**?",
+                askEmail: "What is your **Email Address**?",
+                askDOB: "What is your **Date of Birth**? (DD/MM/YYYY)",
+                askAddress: "What is your current **Home Address**?",
+                q_joint: "Is this a **Joint Application** (with Partner/Spouse)?",
+                opt_joint: ["Individual", "Joint Application"],
+                askPartnerName: "What is your **Partner's Full Name**?",
+                askPartnerDOB: "What is your **Partner's Date of Birth**?",
+                q_loan_type: "What type of loan are you interested in?",
+                opt_loan_type: ["Car Loan", "Personal Loan"],
+                
+                // CAR LOAN SPECIFIC
+                q_car_condition: "Is this for a New or Used car?",
+                opt_car_condition: ["New Car", "Used Car"],
+                q_car_source: "Are you buying from a Dealer or Private Seller?",
+                opt_car_source: ["Dealer", "Private Seller"],
+                q_car_finalized: "Have you finalized the specific car you want to purchase?",
+                opt_yes_no: ["Yes", "No"],
+                ask_car_make: "What is the **Make and Model** of the car?",
+                ask_car_price: "What is the **Purchase Price**?",
+                ask_car_deposit: "How much **Deposit** will you contribute?",
+                ask_car_estimate: "What is your **Estimated Budget** for the car?",
+                
+                // PERSONAL LOAN
+                q_personal_details: "What is the purpose of this personal loan?",
+                opt_personal_details: ["Debt Consolidation", "Home Renovation", "Wedding", "Travel/Holiday", "Medical", "Other"],
+                
+                // COMMON FINANCIALS
+                q_employ: "Current **Employment Status**?",
+                opt_employ: ["Salaried (PAYG)", "Self-Employed", "Contractor"],
+                q_resident: "Your **Residency Status**?",
+                opt_resident: ["Citizen / PR", "Visa Holder"],
+                q_credit: "How is your **Credit History**?",
+                opt_credit: ["Clean/Excellent", "Minor Issues", "Defaults"],
+                
+                final: "Profile complete. I am generating your inquiry report now.",
+                btnSend: "🚀 Send Inquiry to Pragnesh"
+            },
+            hi: {
+                font: "'Noto Sans Devanagari', sans-serif",
+                intro: "नमस्ते! चलिए आपके ऋण आवेदन की शुरुआत हिंदी में करते हैं।",
+                askName: "आपका पूरा **नाम** क्या है?",
+                askMobile: "आपका **मोबाइल नंबर** क्या है?",
+                askEmail: "आपका **ईमेल पता** क्या है?",
+                askDOB: "आपकी **जन्म तिथि** क्या है? (DD/MM/YYYY)",
+                askAddress: "आपका वर्तमान **पता** क्या है?",
+                q_joint: "क्या यह **संयुक्त आवेदन (Joint Application)** है?",
+                opt_joint: ["व्यक्तिगत (Individual)", "संयुक्त (Joint/Partner)"],
+                askPartnerName: "आपके **पार्टनर का पूरा नाम** क्या है?",
+                askPartnerDOB: "आपके **पार्टनर की जन्म तिथि** क्या है?",
+                q_loan_type: "आप किस प्रकार का ऋण चाहते हैं?",
+                opt_loan_type: ["कार ऋण (Car Loan)", "व्यक्तिगत ऋण (Personal Loan)"],
+                
+                q_car_condition: "यह नई कार के लिए है या पुरानी?",
+                opt_car_condition: ["नई कार", "पुरानी कार"],
+                q_car_source: "क्या आप डीलर से खरीद रहे हैं या निजी विक्रेता (Private) से?",
+                opt_car_source: ["डीलर", "निजी विक्रेता"],
+                q_car_finalized: "क्या आपने वह कार पक्की कर ली है जिसे आप खरीदना चाहते हैं?",
+                opt_yes_no: ["हाँ", "नहीं"],
+                ask_car_make: "कार का **मेक और मॉडल** क्या है?",
+                ask_car_price: "**खरीद मूल्य** (Purchase Price) क्या है?",
+                ask_car_deposit: "आप कितना **डिपॉजिट** देंगे?",
+                ask_car_estimate: "कार के लिए आपका **अनुमानित बजट** क्या है?",
+
+                q_personal_details: "इस ऋण का उद्देश्य क्या है?",
+                opt_personal_details: ["कर्ज चुकाना", "घर की मरम्मत", "शादी", "यात्रा", "चिकित्सा", "अन्य"],
+                q_employ: "रोजगार की स्थिति?",
+                opt_employ: ["वेतनभोगी (Salaried)", "स्व-रोज़गार", "कॉन्ट्रैक्टर"],
+                q_resident: "रेजीडेंसी स्थिति?",
+                opt_resident: ["नागरिक / PR", "वीज़ा होल्डर"],
+                q_credit: "क्रेडिट इतिहास?",
+                opt_credit: ["साफ (Clean)", "कुछ मुद्दे", "डिफ़ॉल्ट"],
+                
+                final: "प्रोफ़ाइल पूरी हुई। आपकी रिपोर्ट तैयार है।",
+                btnSend: "🚀 व्हाट्सएप पर भेजें"
+            },
+            gu: {
+                font: "'Noto Sans Gujarati', sans-serif",
+                intro: "નમસ્તે! ચાલો ગુજરાતીમાં તમારી લોન અરજીની વિગતો લઈએ.",
+                askName: "તમારું આખું **નામ** શું છે?",
+                askMobile: "તમારો **મોબાઈલ નંબર** શું છે?",
+                askEmail: "તમારું **ઈમેલ એડ્રેસ** શું છે?",
+                askDOB: "તમારી **જન્મ તારીખ** શું છે? (DD/MM/YYYY)",
+                askAddress: "તમારું હાલનું **સરનામું** શું છે?",
+                q_joint: "શું આ **સંયુક્ત અરજી (Joint Application)** છે?",
+                opt_joint: ["વ્યક્તિગત (Individual)", "સંયુક્ત (Joint/Partner)"],
+                askPartnerName: "તમારા **પાર્ટનરનું આખું નામ** શું છે?",
+                askPartnerDOB: "તમારા **પાર્ટનરની જન્મ તારીખ** શું છે?",
+                q_loan_type: "તમારે કયા પ્રકારની લોન જોઈએ છે?",
+                opt_loan_type: ["કાર લોન", "પર્સનલ લોન"],
+                
+                q_car_condition: "આ નવી કાર માટે છે કે જૂની?",
+                opt_car_condition: ["નવી કાર", "જૂની કાર"],
+                q_car_source: "શું તમે ડીલર પાસેથી ખરીદી રહ્યા છો કે પ્રાઈવેટ?",
+                opt_car_source: ["ડીલર", "પ્રાઈવેટ"],
+                q_car_finalized: "શું તમે જે કાર ખરીદવા માંગો છો તે નક્કી કરી લીધી છે?",
+                opt_yes_no: ["હા", "ના"],
+                ask_car_make: "કારનું **મેક અને મોડલ** શું છે?",
+                ask_car_price: "**ખરીદ કિંમત** કેટલી છે?",
+                ask_car_deposit: "તમે કેટલું **ડિપોઝિટ** ભરશો?",
+                ask_car_estimate: "કાર માટે તમારું **અંદાજિત બજેટ** શું છે?",
+
+                q_personal_details: "આ પર્સનલ લોનનો હેતુ શું છે?",
+                opt_personal_details: ["દેવું ચૂકવવા", "ઘર રિનોવેશન", "લગ્ન", "પ્રવાસ", "મેડિકલ", "અન્ય"],
+                q_employ: "રોજગારની સ્થિતિ?",
+                opt_employ: ["નોકરિયાત (Salaried)", "વ્યવસાય (Business)", "કોન્ટ્રાક્ટર"],
+                q_resident: "રેસીડેન્સી સ્થિતિ?",
+                opt_resident: ["નાગરિક / PR", "વિઝા ધારક"],
+                q_credit: "ક્રેડિટ ઇતિહાસ?",
+                opt_credit: ["ચોખ્ખો (Clean)", "નાના પ્રશ્નો", "ડિફોલ્ટ"],
+                
+                final: "વિગતો પૂર્ણ થઈ. રિપોર્ટ જનરેટ થઈ રહ્યો છે.",
+                btnSend: "🚀 વોટ્સએપ પર મોકલો"
+            },
+            pa: {
+                font: "'Noto Sans Gurmukhi', sans-serif",
+                intro: "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! ਆਓ ਪੰਜਾਬੀ ਵਿੱਚ ਤੁਹਾਡੀ ਲੋਨ ਪੁੱਛਗਿੱਛ ਸ਼ੁਰੂ ਕਰੀਏ।",
+                askName: "ਤੁਹਾਡਾ ਪੂਰਾ **ਨਾਮ** ਕੀ ਹੈ?",
+                askMobile: "ਤੁਹਾਡਾ **ਮੋਬਾਈਲ ਨੰਬਰ** ਕੀ ਹੈ?",
+                askEmail: "ਤੁਹਾਡਾ **ਈਮੇਲ ਪਤਾ** ਕੀ ਹੈ?",
+                askDOB: "ਤੁਹਾਡੀ **ਜਨਮ ਮਿਤੀ** ਕੀ ਹੈ? (DD/MM/YYYY)",
+                askAddress: "ਤੁਹਾਡਾ ਮੌਜੂਦਾ **ਪਤਾ** ਕੀ ਹੈ?",
+                q_joint: "ਕੀ ਇਹ **ਸਾਂਝੀ ਅਰਜ਼ੀ (Joint Application)** ਹੈ?",
+                opt_joint: ["ਇਕੱਲੇ (Individual)", "ਸਾਂਝੇ (Joint/Partner)"],
+                askPartnerName: "ਤੁਹਾਡੇ **ਸਾਥੀ ਦਾ ਪੂਰਾ ਨਾਮ** ਕੀ ਹੈ?",
+                askPartnerDOB: "ਤੁਹਾਡੇ **ਸਾਥੀ ਦੀ ਜਨਮ ਮਿਤੀ** ਕੀ ਹੈ?",
+                q_loan_type: "ਤੁਸੀਂ ਕਿਸ ਤਰ੍ਹਾਂ ਦਾ ਲੋਨ ਚਾਹੁੰਦੇ ਹੋ?",
+                opt_loan_type: ["ਕਾਰ ਲੋਨ", "ਪਰਸਨਲ ਲੋਨ"],
+                
+                q_car_condition: "ਨਵੀਂ ਕਾਰ ਜਾਂ ਪੁਰਾਣੀ?",
+                opt_car_condition: ["ਨਵੀਂ ਕਾਰ", "ਪੁਰਾਣੀ ਕਾਰ"],
+                q_car_source: "ਕੀ ਤੁਸੀਂ ਡੀਲਰ ਤੋਂ ਖਰੀਦ ਰਹੇ ਹੋ ਜਾਂ ਪ੍ਰਾਈਵੇਟ?",
+                opt_car_source: ["ਡੀਲਰ", "ਪ੍ਰਾਈਵੇਟ"],
+                q_car_finalized: "ਕੀ ਤੁਸੀਂ ਉਹ ਕਾਰ ਤੈਅ ਕਰ ਲਈ ਹੈ ਜੋ ਤੁਸੀਂ ਖਰੀਦਣਾ ਚਾਹੁੰਦੇ ਹੋ?",
+                opt_yes_no: ["ਹਾਂ", "ਨਹੀਂ"],
+                ask_car_make: "ਕਾਰ ਦਾ **ਮੇਕ ਅਤੇ ਮਾਡਲ** ਕੀ ਹੈ?",
+                ask_car_price: "**ਖਰੀਦ ਮੁੱਲ** ਕੀ ਹੈ?",
+                ask_car_deposit: "ਤੁਸੀਂ ਕਿੰਨਾ **ਡਿਪਾਜ਼ਿਟ** ਦਿਓਗੇ?",
+                ask_car_estimate: "ਕਾਰ ਲਈ ਤੁਹਾਡਾ **ਅਨੁਮਾਨਿਤ ਬਜਟ** ਕੀ ਹੈ?",
+
+                q_personal_details: "ਲੋਨ ਦਾ ਮੁੱਖ ਕਾਰਨ ਕੀ ਹੈ?",
+                opt_personal_details: ["ਕਰਜ਼ਾ ਮੁਕਤੀ", "ਘਰ ਦੀ ਮੁਰੰਮਤ", "ਵਿਆਹ", "ਯਾਤਰਾ", "ਮੈਡੀਕਲ", "ਹੋਰ"],
+                q_employ: "ਰੁਜ਼ਗਾਰ ਦੀ ਸਥਿਤੀ?",
+                opt_employ: ["ਤਨਖਾਹਦਾਰ", "ਸਵੈ-ਰੁਜ਼ਗਾਰ", "ਠੇਕੇਦਾਰ"],
+                q_resident: "ਰਿਹਾਇਸ਼ੀ ਸਥਿਤੀ?",
+                opt_resident: ["ਨਾਗਰਿਕ / PR", "ਵੀਜ਼ਾ ਧਾਰਕ"],
+                q_credit: "ਕਰੈਡਿਟ ਇਤਿਹਾਸ?",
+                opt_credit: ["ਸਾਫ਼", "ਕੁਝ ਮੁੱਦੇ", "ਡਿਫਾਲਟ"],
+                
+                final: "ਪ੍ਰੋਫਾਈਲ ਪੂਰੀ ਹੋ ਗਈ ਹੈ।",
+                btnSend: "🚀 ਵਟਸਐਪ 'ਤੇ ਭੇਜੋ"
+            },
+            ur: {
+                font: "'Noto Nastaliq Urdu', serif",
+                intro: "سلام! آئیے اردو میں آپ کی لون انکوائری شروع کرتے ہیں۔",
+                askName: "آپ کا پورا **نام** کیا ہے؟",
+                askMobile: "آپ کا **موبائل نمبر** کیا ہے؟",
+                askEmail: "آپ کا **ای میل** پتہ کیا ہے؟",
+                askDOB: "آپ کی **تاریخ پیدائش** کیا ہے؟ (DD/MM/YYYY)",
+                askAddress: "آپ کا موجودہ **پتہ** کیا ہے؟",
+                q_joint: "کیا یہ **مشترکہ درخواست (Joint Application)** ہے؟",
+                opt_joint: ["انفرادی", "مشترکہ (Joint)"],
+                askPartnerName: "آپ کے **پارٹنر کا پورا نام** کیا ہے؟",
+                askPartnerDOB: "آپ کے **پارٹنر کی تاریخ پیدائش** کیا ہے؟",
+                q_loan_type: "آپ کس قسم کا لون چاہتے ہیں؟",
+                opt_loan_type: ["کار لون", "پرسنل لون"],
+                
+                q_car_condition: "نئی کار یا پرانی؟",
+                opt_car_condition: ["نئی کار", "پرانی کار"],
+                q_car_source: "کیا آپ ڈیلر سے خرید رہے ہیں یا پرائیویٹ؟",
+                opt_car_source: ["ڈیلر", "پرائیویٹ"],
+                q_car_finalized: "کیا آپ نے وہ گاڑی حتمی شکل دے دی ہے جو آپ خریدنا چاہتے ہیں؟",
+                opt_yes_no: ["ہاں", "نہیں"],
+                ask_car_make: "گاڑی کا **میک اور ماڈل** کیا ہے؟",
+                ask_car_price: "**خریداری کی قیمت** کیا ہے؟",
+                ask_car_deposit: "آپ کتنا **ڈپازٹ** دیں گے؟",
+                ask_car_estimate: "گاڑی کے لیے آپ کا **تخمینہ بجٹ** کیا ہے؟",
+
+                q_personal_details: "لون کا مقصد کیا ہے؟",
+                opt_personal_details: ["قرض کی ادائیگی", "گھر کی مرمت", "شادی", "سفر", "میڈیکل", "دیگر"],
+                q_employ: "ملازمت کی حیثیت؟",
+                opt_employ: ["تنخواہ دار", "سیلف ایمپلائڈ", "کنٹریکٹر"],
+                q_resident: "رہائشی حیثیت؟",
+                opt_resident: ["شہری / PR", "ویزا ہولڈر"],
+                q_credit: "کریڈٹ ہسٹری؟",
+                opt_credit: ["صاف", "کچھ مسائل", "ڈیفالٹ"],
+                
+                final: "پروفائل مکمل ہوگئی ہے۔",
+                btnSend: "🚀 واٹس ایپ پر بھیجیں"
+            }
+        };
+
+        // VARIABLES
+        let currentLang = 'en';
+        let step = -2; 
+        let userData = { 
+            name: "", mobile: "", email: "", dob: "", address: "", 
+            isJoint: false, partnerName: "", partnerDob: "",
+            loanType: "", carCond: "", carSource: "", carFinal: "", carMake: "", carPrice: "", carDeposit: "", carEstimate: "",
+            personalDetail: "",
+            employ: "", resident: "", credit: ""
+        };
+        let fullTranscript = ""; 
+
+        const chatBox = document.getElementById('chatBox');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const mainWidget = document.getElementById('mainWidget');
+
+        // START
+        setTimeout(() => {
+            botReply("Hi, my name is NexRise AI, Pragnesh Patel's assistant.");
+            setTimeout(() => {
+                botReply("To assist with your Car or Personal Loan inquiry, I need to collect some essential details.");
+                setTimeout(() => {
+                    botReply("Please select your language / ભાષા પસંદ કરો / अपनी भाषा चुनें / ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ / اپنی زبان منتخب کریں:");
+                    showOptions(["English", "Hindi (हिंदी)", "Gujarati (ગુજરાતી)", "Punjabi (ਪੰਜਾਬੀ)", "Urdu (اردو)"]);
+                }, 1500);
+            }, 1000);
+        }, 500);
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (text === "") return;
+            addMessage(text, 'user');
+            userInput.value = "";
+            processLogic(text);
+        }
+
+        function handleEnter(e) { if (e.key === 'Enter') sendMessage(); }
+
+        function handleOptionClick(text) {
+            addMessage(text, 'user');
+            document.querySelectorAll('.options-grid').forEach(g => g.style.display = 'none');
+            processLogic(text);
+        }
+
+        function processLogic(val) {
+            showTyping();
+            const raw = val.toLowerCase();
+
+            setTimeout(() => {
+                hideTyping();
+                
+                // LANG SELECT
+                if (step === -2) {
+                    if (val.includes("Hindi")) currentLang = 'hi';
+                    else if (val.includes("Gujarati")) currentLang = 'gu';
+                    else if (val.includes("Punjabi")) currentLang = 'pa';
+                    else if (val.includes("Urdu")) {
+                        currentLang = 'ur';
+                        chatBox.style.direction = 'rtl';
+                        mainWidget.classList.add('rtl-layout');
+                    } else currentLang = 'en'; 
+                    
+                    const c = content[currentLang];
+                    document.body.style.fontFamily = c.font;
+                    botReply(c.intro);
+                    setTimeout(() => { botReply(c.askName); toggleInput(true); step = 0; }, 1000);
+                    return;
+                }
+
+                const c = content[currentLang];
+
+                // FLOW CONTROL
+                switch(step) {
+                    case 0: userData.name = val; botReply(c.askMobile); step = 1; break;
+                    case 1: userData.mobile = val; botReply(c.askEmail); step = 2; break;
+                    case 2: userData.email = val; botReply(c.askDOB); step = 3; break;
+                    case 3: userData.dob = val; botReply(c.askAddress); step = 4; break;
+                    case 4: userData.address = val; botReply(c.q_joint); showOptions(c.opt_joint); step = 5; break;
+                    case 5: 
+                        if(raw.includes("joint") || raw.includes("સંયુક્ત") || raw.includes("संयुक्त") || raw.includes("ਸਾਂਝੇ") || raw.includes("مشترکہ")) {
+                            userData.isJoint = true;
+                            botReply(c.askPartnerName);
+                            toggleInput(true);
+                            step = 6;
+                        } else {
+                            botReply(c.q_loan_type);
+                            showOptions(c.opt_loan_type);
+                            step = 8;
+                        }
+                        break;
+                    case 6: userData.partnerName = val; botReply(c.askPartnerDOB); step = 7; break;
+                    case 7: userData.partnerDob = val; botReply(c.q_loan_type); showOptions(c.opt_loan_type); step = 8; break;
+                    
+                    // SPLIT: CAR vs PERSONAL
+                    case 8: 
+                        userData.loanType = val;
+                        if(raw.includes("car") || raw.includes("કાર") || raw.includes("कार") || raw.includes("ਕਾਰ")) {
+                            // CAR LOAN FLOW START
+                            botReply(c.q_car_condition);
+                            showOptions(c.opt_car_condition);
+                            step = 20; // Jump to Car Logic
+                        } else {
+                            // PERSONAL LOAN FLOW START
+                            botReply(c.q_personal_details);
+                            showOptions(c.opt_personal_details);
+                            step = 40; // Jump to Personal Logic
+                        }
+                        break;
+
+                    // --- CAR LOAN BRANCH (20-30) ---
+                    case 20: userData.carCond = val; botReply(c.q_car_source); showOptions(c.opt_car_source); step = 21; break;
+                    case 21: userData.carSource = val; botReply(c.q_car_finalized); showOptions(c.opt_yes_no); step = 22; break;
+                    case 22:
+                        userData.carFinal = val;
+                        if(raw.includes("yes") || raw.includes("હા") || raw.includes("हाँ") || raw.includes("ਹਾਂ") || raw.includes("ہاں")) {
+                            botReply(c.ask_car_make);
+                            toggleInput(true);
+                            step = 23; // Yes Path
+                        } else {
+                            botReply(c.ask_car_estimate);
+                            toggleInput(true);
+                            step = 26; // No Path
+                        }
+                        break;
+                    
+                    // CAR YES PATH
+                    case 23: userData.carMake = val; botReply(c.ask_car_price); step = 24; break;
+                    case 24: userData.carPrice = val; botReply(c.ask_car_deposit); step = 25; break;
+                    // Rejoin Main Flow
+                    case 25: userData.carDeposit = val; botReply(c.q_employ); showOptions(c.opt_employ); step = 50; break;
+
+                    // CAR NO PATH
+                    case 26: userData.carEstimate = val; botReply(c.ask_car_deposit); step = 27; break;
+                    // Rejoin Main Flow
+                    case 27: userData.carDeposit = val; botReply(c.q_employ); showOptions(c.opt_employ); step = 50; break;
+
+                    // --- PERSONAL LOAN BRANCH (40-49) ---
+                    case 40: userData.personalDetail = val; botReply(c.q_employ); showOptions(c.opt_employ); step = 50; break;
+
+                    // --- MAIN FLOW RESUME (50+) ---
+                    case 50: userData.employ = val; botReply(c.q_resident); showOptions(c.opt_resident); step = 51; break;
+                    case 51: userData.resident = val; botReply(c.q_credit); showOptions(c.opt_credit); step = 52; break;
+                    case 52: userData.credit = val; finishChat(); break;
+                }
+            }, 800);
+        }
+
+        function finishChat() {
+            const c = content[currentLang];
+            botReply(c.final);
+            toggleInput(false);
+            setTimeout(() => {
+                let report = `*NEXRISE LOAN INQUIRY*%0A%0A`;
+                report += `👤 *Applicant:* ${userData.name}%0A`;
+                report += `📞 *Mobile:* ${userData.mobile}%0A`;
+                report += `📧 *Email:* ${userData.email}%0A`;
+                report += `📅 *DOB:* ${userData.dob}%0A`;
+                report += `🏠 *Address:* ${userData.address}%0A`;
+                if(userData.isJoint) {
+                    report += `%0A👥 *JOINT APPLICATION*%0A`;
+                    report += `👤 *Partner:* ${userData.partnerName}%0A`;
+                    report += `📅 *Partner DOB:* ${userData.partnerDob}%0A`;
+                }
+                report += `%0A💰 *FINANCE DETAILS*%0A`;
+                report += `🎯 *Type:* ${userData.loanType}%0A`;
+                
+                if (userData.loanType.toLowerCase().includes("car") || userData.loanType.toLowerCase().includes("કાર") || userData.loanType.toLowerCase().includes("कार")) {
+                    report += `🚗 *Condition:* ${userData.carCond}%0A`;
+                    report += `🏪 *Source:* ${userData.carSource}%0A`;
+                    report += `✅ *Finalized?* ${userData.carFinal}%0A`;
+                    if (userData.carMake) report += `🚘 *Make/Model:* ${userData.carMake}%0A`;
+                    if (userData.carPrice) report += `💲 *Price:* ${userData.carPrice}%0A`;
+                    if (userData.carEstimate) report += `📉 *Est. Budget:* ${userData.carEstimate}%0A`;
+                    report += `💰 *Deposit:* ${userData.carDeposit}%0A`;
+                } else {
+                    report += `ℹ️ *Purpose:* ${userData.personalDetail}%0A`;
+                }
+
+                report += `%0A📋 *PROFILE*%0A`;
+                report += `💼 *Job:* ${userData.employ}%0A`;
+                report += `🌏 *Visa:* ${userData.resident}%0A`;
+                report += `⚠️ *Credit:* ${userData.credit}%0A`;
+                
+                report += `%0A*--- FULL TRANSCRIPT ---*%0A${fullTranscript}`;
+
+                const whatsappURL = `https://wa.me/${whatsappNumber}?text=${report}`;
+                const btn = `<a href="${whatsappURL}" target="_blank" class="whatsapp-btn">${c.btnSend}</a>`;
+                const div = document.createElement('div'); div.classList.add('message', 'bot-msg'); div.innerHTML = btn;
+                chatBox.appendChild(div); chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1000);
+        }
+
+        function addMessage(text, sender) {
+            const div = document.createElement('div'); div.classList.add('message', sender === 'bot' ? 'bot-msg' : 'user-msg');
+            div.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            chatBox.appendChild(div); chatBox.scrollTop = chatBox.scrollHeight;
+            let cleanText = text.replace(/<[^>]*>?/gm, '').replace(/\*\*/g, '*');
+            fullTranscript += (sender === 'bot' ? '🤖: ' : '👤: ') + cleanText + '%0A';
+        }
+
+        function botReply(text) { addMessage(text, 'bot'); }
+        function showOptions(opts) {
+            const div = document.createElement('div'); div.className = 'options-grid';
+            opts.forEach(o => {
+                const btn = document.createElement('div'); btn.className = 'option-chip'; btn.innerText = o;
+                btn.onclick = () => handleOptionClick(o); div.appendChild(btn);
+            });
+            chatBox.appendChild(div); chatBox.scrollTop = chatBox.scrollHeight; toggleInput(false);
+        }
+        function showTyping() { typingIndicator.style.display = 'flex'; chatBox.scrollTop = chatBox.scrollHeight; }
+        function hideTyping() { typingIndicator.style.display = 'none'; }
+        function toggleInput(en) { userInput.disabled = !en; if(en) userInput.focus(); }
+        toggleInput(false);
+    </script>
+</body>
+</html>
